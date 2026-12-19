@@ -1,0 +1,7 @@
+step,rows_before,rows_after,rows_removed,note
+Drop exact duplicate rows,541909,536641,5268,
+Drop rows without CustomerID,536641,401604,135037,Customer-level analysis needs an identifier
+Separate cancellations/returns (InvoiceNo 'C*' or Quantity<0),401604,392732,8872,"8,872 lines kept in a separate returns table"
+Drop zero/negative UnitPrice,392732,392692,40,Free samples / adjustments
+Drop non-merchandise stock codes,392692,391150,1542,"Postage, manual adjustments, bank/Amazon fees, samples"
+"Drop bulk lines (>=1,000 units) fully reversed by a cancellation",391150,391137,13,Prevents phantom revenue from reversed mega-orders

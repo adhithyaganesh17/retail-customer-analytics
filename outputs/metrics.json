@@ -1,0 +1,801 @@
+{
+  "raw_profile": {
+    "rows": 541909,
+    "columns": [
+      "InvoiceNo",
+      "StockCode",
+      "Description",
+      "Quantity",
+      "InvoiceDate",
+      "UnitPrice",
+      "CustomerID",
+      "Country"
+    ],
+    "dtypes": {
+      "InvoiceNo": "str",
+      "StockCode": "str",
+      "Description": "string",
+      "Quantity": "int64",
+      "InvoiceDate": "datetime64[us]",
+      "UnitPrice": "float64",
+      "CustomerID": "Int64",
+      "Country": "str"
+    },
+    "date_min": "2010-12-01 08:26:00",
+    "date_max": "2011-12-09 12:50:00",
+    "missing_customer_id": 135080,
+    "missing_description": 1454,
+    "cancellation_rows": 9288,
+    "negative_quantity_rows": 10624,
+    "non_positive_price_rows": 2517,
+    "exact_duplicate_rows": 5268,
+    "unique_invoices": 25900,
+    "unique_customers": 4372,
+    "unique_products": 4070,
+    "countries": 38
+  },
+  "cleaning": [
+    {
+      "step": "Drop exact duplicate rows",
+      "rows_before": 541909,
+      "rows_after": 536641,
+      "rows_removed": 5268,
+      "note": ""
+    },
+    {
+      "step": "Drop rows without CustomerID",
+      "rows_before": 536641,
+      "rows_after": 401604,
+      "rows_removed": 135037,
+      "note": "Customer-level analysis needs an identifier"
+    },
+    {
+      "step": "Separate cancellations/returns (InvoiceNo 'C*' or Quantity<0)",
+      "rows_before": 401604,
+      "rows_after": 392732,
+      "rows_removed": 8872,
+      "note": "8,872 lines kept in a separate returns table"
+    },
+    {
+      "step": "Drop zero/negative UnitPrice",
+      "rows_before": 392732,
+      "rows_after": 392692,
+      "rows_removed": 40,
+      "note": "Free samples / adjustments"
+    },
+    {
+      "step": "Drop non-merchandise stock codes",
+      "rows_before": 392692,
+      "rows_after": 391150,
+      "rows_removed": 1542,
+      "note": "Postage, manual adjustments, bank/Amazon fees, samples"
+    },
+    {
+      "step": "Drop bulk lines (>=1,000 units) fully reversed by a cancellation",
+      "rows_before": 391150,
+      "rows_after": 391137,
+      "rows_removed": 13,
+      "note": "Prevents phantom revenue from reversed mega-orders"
+    }
+  ],
+  "clean": {
+    "rows": 391137,
+    "rows_pct_of_raw": 0.7217761653709387,
+    "invoices": 18399,
+    "customers": 4333,
+    "products": 3658,
+    "countries": 37,
+    "date_min": "2010-12-01 08:26:00",
+    "date_max": "2011-12-09 12:50:00"
+  },
+  "eda": {
+    "total_revenue": 8456823.61,
+    "units_sold": 4965883,
+    "orders": 18399,
+    "aov_mean": 459.6349589651611,
+    "aov_median": 301.6,
+    "spend_per_customer_mean": 1951.7248119086082,
+    "spend_per_customer_median": 661.3199999999999,
+    "orders_per_customer_mean": 4.2462497115162705,
+    "orders_per_customer_median": 2.0,
+    "single_order_customers_share": 0.3473344103392569,
+    "purchase_frequency": 4.2462497115162705,
+    "uk_revenue_share": 0.8232938998239318,
+    "uk_customer_share": 0.9035310408492961,
+    "top_countries_ex_uk": {
+      "Netherlands": 283889.34,
+      "EIRE": 257013.12,
+      "Germany": 205381.15,
+      "France": 183801.94,
+      "Australia": 138103.81
+    },
+    "peak_month": "2011-11-01 00:00:00",
+    "peak_month_revenue": 1136534.0,
+    "monthly_revenue": {
+      "2010-12": 565199.56,
+      "2011-01": 470338.41000000003,
+      "2011-02": 442293.59,
+      "2011-03": 583143.85,
+      "2011-04": 439889.48,
+      "2011-05": 659242.4899999999,
+      "2011-06": 652431.6699999999,
+      "2011-07": 591603.79,
+      "2011-08": 635514.3799999999,
+      "2011-09": 938752.6300000001,
+      "2011-10": 998121.2799999999,
+      "2011-11": 1136534.0,
+      "2011-12": 343758.48
+    },
+    "orders_per_customer_dist": {
+      "1": 1505,
+      "2": 831,
+      "3": 501,
+      "4": 395,
+      "5": 236,
+      "6": 173,
+      "7": 139,
+      "8": 98,
+      "9": 69,
+      "10": 386
+    }
+  },
+  "rfm": {
+    "snapshot_date": "2011-12-10 00:00:00",
+    "kmeans_chosen_k": 4,
+    "kmeans_silhouette": 0.3434808016109358,
+    "kmeans_ari_vs_rules": 0.44088381511344527,
+    "concentration": [
+      {
+        "TopShareOfCustomers": 0.01,
+        "Customers": 43,
+        "Revenue": 2555617.3899999997,
+        "RevenueShare": 0.3021958962201885
+      },
+      {
+        "TopShareOfCustomers": 0.05,
+        "Customers": 217,
+        "Revenue": 4138215.8699999996,
+        "RevenueShare": 0.4893345375096454
+      },
+      {
+        "TopShareOfCustomers": 0.1,
+        "Customers": 433,
+        "Revenue": 5090084.35,
+        "RevenueShare": 0.6018908025917783
+      },
+      {
+        "TopShareOfCustomers": 0.2,
+        "Customers": 867,
+        "Revenue": 6242253.49,
+        "RevenueShare": 0.7381321614203563
+      }
+    ]
+  },
+  "clv": {
+    "historical_mean": 1951.7248119086082,
+    "historical_median": 661.3199999999999,
+    "pred_12m_total": 8373982.6287265755,
+    "pred_12m_mean": 1932.6061917208806,
+    "pred_12m_median": 1009.4171958427996,
+    "top10pct_pred_clv_share": 0.4940553075353426,
+    "model": {
+      "bgnbd": {
+        "r": 0.8220391618203451,
+        "alpha": 9.91499869255187,
+        "a": 0.0035921624519596514,
+        "b": 7.158757688816007
+      },
+      "gamma_gamma": {
+        "p": 2.231173586000848,
+        "q": 3.511772735354456,
+        "v": 457.82992915105126
+      },
+      "horizon_months": 12,
+      "annual_discount_rate": 0.1,
+      "bgnbd_converged": true,
+      "gg_converged": true,
+      "mean_dropout_prob_per_purchase": 0.0005015340672480167,
+      "freq_monetary_corr": 0.17039550717914165
+    },
+    "holdout": {
+      "calibration_end": "2011-09-11 00:00:00",
+      "holdout_days": 90,
+      "customers": 3367,
+      "pred_total": 3279.4242341099107,
+      "actual_total": 4459.0,
+      "mae": 0.9364400761894743,
+      "rmse": 1.5242880795361033,
+      "corr": 0.7958538959384944,
+      "params": {
+        "r": 0.7186311522631031,
+        "alpha": 9.486250628237563,
+        "a": 2.2489208117434877e-05,
+        "b": 77377.37899759083
+      }
+    },
+    "holdout_by_gap": [
+      {
+        "weeks_since_last": "0-4",
+        "customers": 878,
+        "predicted": 1.8984153951346774,
+        "actual": 2.510250569476082
+      },
+      {
+        "weeks_since_last": "4-8",
+        "customers": 546,
+        "predicted": 1.1340705546563403,
+        "actual": 1.4835164835164836
+      },
+      {
+        "weeks_since_last": "8-13",
+        "customers": 478,
+        "predicted": 0.8004864913949057,
+        "actual": 1.0627615062761506
+      },
+      {
+        "weeks_since_last": "13-20",
+        "customers": 519,
+        "predicted": 0.5929794534013706,
+        "actual": 0.8323699421965318
+      },
+      {
+        "weeks_since_last": "20-30",
+        "customers": 549,
+        "predicted": 0.3685271097871847,
+        "actual": 0.5646630236794171
+      },
+      {
+        "weeks_since_last": "30+",
+        "customers": 397,
+        "predicted": 0.25365927421678025,
+        "actual": 0.491183879093199
+      }
+    ]
+  },
+  "retention": {
+    "month1_retention_weighted": 0.23481985386747292,
+    "month3_retention_weighted": 0.2692423785089043,
+    "repeat_customer_rate": 0.6526655896607432,
+    "avg_month_over_month_retention": 0.39070183453162444,
+    "avg_month_over_month_churn": 0.6092981654683756,
+    "first_cohort_month11_retention": 0.502262443438914,
+    "first_cohort_label": "2010-12",
+    "first_cohort_size": 884
+  },
+  "churn": {
+    "definition": "no purchase in final 90 days",
+    "cutoff": "2011-09-11 00:00:00",
+    "customers": 3367,
+    "test_customers": 842,
+    "churn_rate": 0.4303534303534304,
+    "best_model": "Logistic Regression",
+    "metrics": {
+      "Logistic Regression": {
+        "cv_auc_mean": 0.7466347909367564,
+        "cv_auc_std": 0.010207976568507965,
+        "test_auc": 0.7412292817679558,
+        "test_accuracy": 0.671021377672209,
+        "test_precision": 0.5902335456475584,
+        "test_recall": 0.7679558011049724,
+        "test_f1": 0.6674669867947179
+      },
+      "Gradient Boosting": {
+        "cv_auc_mean": 0.7326760045334779,
+        "cv_auc_std": 0.014213249110250264,
+        "test_auc": 0.7430392495395948,
+        "test_accuracy": 0.6745843230403801,
+        "test_precision": 0.6151832460732984,
+        "test_recall": 0.649171270718232,
+        "test_f1": 0.6317204301075269
+      }
+    },
+    "top_features": [
+      {
+        "feature": "frequency",
+        "importance": 0.027202463167587444,
+        "std": 0.009502410348450193
+      },
+      {
+        "feature": "unique_products",
+        "importance": 0.019692679558010996,
+        "std": 0.009158422609059264
+      },
+      {
+        "feature": "log_monetary",
+        "importance": 0.015742403314917074,
+        "std": 0.006884259581946541
+      },
+      {
+        "feature": "recency_days",
+        "importance": 0.014121201657458527,
+        "std": 0.004516077259967181
+      },
+      {
+        "feature": "returns_count",
+        "importance": 0.009706491712707155,
+        "std": 0.004484120950197528
+      }
+    ]
+  },
+  "segments": [
+    {
+      "Segment": "Champions",
+      "Customers": 1170,
+      "Revenue": 5890625.3,
+      "AvgCLV_Historical": 5034.722478632479,
+      "MedianRecency": 11.0,
+      "AvgFrequency": 9.65128205128205,
+      "AvgAOV": 441.20955687934037,
+      "CustomerShare": 0.27002077082852527,
+      "RevenueShare": 0.696552934252344,
+      "AvgCLV_Pred": 4459.102401924656,
+      "TotalCLV_Pred": 5217149.810251848,
+      "AvgChurnRisk": 0.14532677021127705,
+      "PredCLVShare": 0.6230189435018227
+    },
+    {
+      "Segment": "Loyal",
+      "Customers": 641,
+      "Revenue": 1091625.85,
+      "AvgCLV_Historical": 1703.0044461778473,
+      "MedianRecency": 42.0,
+      "AvgFrequency": 4.079563182527301,
+      "AvgAOV": 434.90047639701027,
+      "CustomerShare": 0.1479344564966536,
+      "RevenueShare": 0.1290822536146051,
+      "AvgCLV_Pred": 1741.9122673653617,
+      "TotalCLV_Pred": 1116565.763381197,
+      "AvgChurnRisk": 0.3088462940435812,
+      "PredCLVShare": 0.13333748263948716
+    },
+    {
+      "Segment": "Promising",
+      "Customers": 399,
+      "Revenue": 125599.21,
+      "AvgCLV_Historical": 314.7849874686717,
+      "MedianRecency": 18.0,
+      "AvgFrequency": 1.4661654135338347,
+      "AvgAOV": 234.95377192982457,
+      "CustomerShare": 0.09208400646203554,
+      "RevenueShare": 0.01485181857777923,
+      "AvgCLV_Pred": 1198.9932289174392,
+      "TotalCLV_Pred": 478398.29833805823,
+      "AvgChurnRisk": 0.5430977259718718,
+      "PredCLVShare": 0.05712912476041378
+    },
+    {
+      "Segment": "Need Attention",
+      "Customers": 390,
+      "Revenue": 134848.83,
+      "AvgCLV_Historical": 345.76623076923073,
+      "MedianRecency": 52.0,
+      "AvgFrequency": 1.3025641025641026,
+      "AvgAOV": 294.59263888888887,
+      "CustomerShare": 0.09000692360950842,
+      "RevenueShare": 0.015945564932978423,
+      "AvgCLV_Pred": 915.9349735235484,
+      "TotalCLV_Pred": 357214.63967418385,
+      "AvgChurnRisk": 0.5808354690700448,
+      "PredCLVShare": 0.04265767622311215
+    },
+    {
+      "Segment": "At Risk",
+      "Customers": 538,
+      "Revenue": 828206.36,
+      "AvgCLV_Historical": 1539.4170260223048,
+      "MedianRecency": 122.5,
+      "AvgFrequency": 3.5724907063197024,
+      "AvgAOV": 537.5201968369695,
+      "CustomerShare": 0.1241633971843988,
+      "RevenueShare": 0.09793350295501789,
+      "AvgCLV_Pred": 1194.6998738776974,
+      "TotalCLV_Pred": 642748.5321462012,
+      "AvgChurnRisk": 0.45371713945824893,
+      "PredCLVShare": 0.0767554174212496
+    },
+    {
+      "Segment": "Hibernating",
+      "Customers": 1195,
+      "Revenue": 385918.06,
+      "AvgCLV_Historical": 322.94398326359834,
+      "MedianRecency": 214.0,
+      "AvgFrequency": 1.2359832635983263,
+      "AvgAOV": 283.4772329149233,
+      "CustomerShare": 0.27579044541887837,
+      "RevenueShare": 0.04563392566727545,
+      "AvgCLV_Pred": 470.2138786067676,
+      "TotalCLV_Pred": 561905.5849350872,
+      "AvgChurnRisk": 0.7115369308390019,
+      "PredCLVShare": 0.06710135545391449
+    }
+  ],
+  "products": {
+    "top5_revenue": [
+      {
+        "StockCode": "22423",
+        "Description": "REGENCY CAKESTAND 3 TIER",
+        "Revenue": 142264.75,
+        "Units": 12374
+      },
+      {
+        "StockCode": "85123A",
+        "Description": "WHITE HANGING HEART T-LIGHT HOLDER",
+        "Revenue": 90993.95,
+        "Units": 32903
+      },
+      {
+        "StockCode": "85099B",
+        "Description": "JUMBO BAG RED RETROSPOT",
+        "Revenue": 85040.54,
+        "Units": 46078
+      },
+      {
+        "StockCode": "47566",
+        "Description": "PARTY BUNTING",
+        "Revenue": 68785.23000000001,
+        "Units": 15279
+      },
+      {
+        "StockCode": "84879",
+        "Description": "ASSORTED COLOUR BIRD ORNAMENT",
+        "Revenue": 56413.03,
+        "Units": 35263
+      }
+    ],
+    "top5_units": [
+      {
+        "StockCode": "84077",
+        "Description": "WORLD WAR 2 GLIDERS ASSTD DESIGNS",
+        "Units": 54319,
+        "Revenue": 13558.409999999998
+      },
+      {
+        "StockCode": "22197",
+        "Description": "POPCORN HOLDER",
+        "Units": 49160,
+        "Revenue": 37206.88
+      },
+      {
+        "StockCode": "85099B",
+        "Description": "JUMBO BAG RED RETROSPOT",
+        "Units": 46078,
+        "Revenue": 85040.54
+      },
+      {
+        "StockCode": "84879",
+        "Description": "ASSORTED COLOUR BIRD ORNAMENT",
+        "Units": 35263,
+        "Revenue": 56413.03
+      },
+      {
+        "StockCode": "21212",
+        "Description": "PACK OF 72 RETROSPOT CAKE CASES",
+        "Units": 33670,
+        "Revenue": 16381.880000000001
+      }
+    ],
+    "pareto": {
+      "products_for_80pct_revenue": 805,
+      "total_products": 3658,
+      "share_of_products": 0.22006560962274466
+    },
+    "spearman_price_units": -0.3410724999074544,
+    "spearman_p": 2.538529608734241e-100,
+    "loglog_slope": -0.6916504088888575,
+    "price_bands": [
+      {
+        "PriceBand": "<\u00a31",
+        "Lines": 91564,
+        "Units": 2024879,
+        "AvgQtyPerLine": 22.114357170940544,
+        "MedianQtyPerLine": 12.0,
+        "Revenue": 1042060.62,
+        "RevenueShare": 0.12322127882243958
+      },
+      {
+        "PriceBand": "\u00a31-2",
+        "Lines": 116086,
+        "Units": 1682565,
+        "AvgQtyPerLine": 14.494125045225092,
+        "MedianQtyPerLine": 10.0,
+        "Revenue": 2481389.4699999997,
+        "RevenueShare": 0.29341861488819676
+      },
+      {
+        "PriceBand": "\u00a32-3",
+        "Lines": 77199,
+        "Units": 654576,
+        "AvgQtyPerLine": 8.479073563129056,
+        "MedianQtyPerLine": 6.0,
+        "Revenue": 1602800.8900000001,
+        "RevenueShare": 0.18952752994690877
+      },
+      {
+        "PriceBand": "\u00a33-5",
+        "Lines": 56882,
+        "Units": 410905,
+        "AvgQtyPerLine": 7.22381421187722,
+        "MedianQtyPerLine": 4.0,
+        "Revenue": 1670478.85,
+        "RevenueShare": 0.19753029352825774
+      },
+      {
+        "PriceBand": "\u00a35-10",
+        "Lines": 39916,
+        "Units": 158081,
+        "AvgQtyPerLine": 3.960341717606975,
+        "MedianQtyPerLine": 2.0,
+        "Revenue": 1137830.58,
+        "RevenueShare": 0.13454585698755045
+      },
+      {
+        "PriceBand": "\u00a310-20",
+        "Lines": 8821,
+        "Units": 33359,
+        "AvgQtyPerLine": 3.7817707742886295,
+        "MedianQtyPerLine": 2.0,
+        "Revenue": 415460.89,
+        "RevenueShare": 0.04912729757171795
+      },
+      {
+        "PriceBand": "\u00a320+",
+        "Lines": 669,
+        "Units": 1518,
+        "AvgQtyPerLine": 2.2690582959641254,
+        "MedianQtyPerLine": 1.0,
+        "Revenue": 106802.31,
+        "RevenueShare": 0.012629128254928804
+      }
+    ],
+    "categories": {
+      "Bags & Storage": {
+        "Revenue": 2429812.23,
+        "RevenueShare": 0.287319724527162
+      },
+      "Home Decor": {
+        "Revenue": 1685154.17,
+        "RevenueShare": 0.19926561646707913
+      },
+      "Kitchen & Baking": {
+        "Revenue": 784277.96,
+        "RevenueShare": 0.09273907038484391
+      },
+      "Tableware & Drinkware": {
+        "Revenue": 763104.58,
+        "RevenueShare": 0.09023536675137059
+      },
+      "Lighting & Candles": {
+        "Revenue": 720728.0,
+        "RevenueShare": 0.08522443333780257
+      },
+      "Other": {
+        "Revenue": 502517.6,
+        "RevenueShare": 0.05942155390420871
+      },
+      "Stationery & Wrapping": {
+        "Revenue": 424847.94,
+        "RevenueShare": 0.05023729470928387
+      },
+      "Christmas & Seasonal": {
+        "Revenue": 418874.43,
+        "RevenueShare": 0.049530940849314926
+      }
+    },
+    "other_category_share": 0.05942155390420871,
+    "pricing_anomalies_count": 214,
+    "pricing_anomalies_top": [
+      {
+        "StockCode": "22502",
+        "Description": "PICNIC BASKET WICKER SMALL",
+        "MinPrice": 2.0,
+        "MaxPrice": 649.5,
+        "MedianPrice": 5.95,
+        "Revenue": 47348.35
+      },
+      {
+        "StockCode": "21108",
+        "Description": "FAIRY CAKE FLANNEL ASSORTED COLOUR",
+        "MinPrice": 0.79,
+        "MaxPrice": 2.55,
+        "MedianPrice": 0.79,
+        "Revenue": 4212.77
+      },
+      {
+        "StockCode": "22577",
+        "Description": "WOODEN HEART CHRISTMAS SCANDINAVIAN",
+        "MinPrice": 0.29,
+        "MaxPrice": 1.63,
+        "MedianPrice": 0.29,
+        "Revenue": 3415.8999999999996
+      },
+      {
+        "StockCode": "22578",
+        "Description": "WOODEN STAR CHRISTMAS SCANDINAVIAN",
+        "MinPrice": 0.29,
+        "MaxPrice": 1.63,
+        "MedianPrice": 0.29,
+        "Revenue": 3164.0799999999995
+      },
+      {
+        "StockCode": "22065",
+        "Description": "CHRISTMAS PUDDING TRINKET POT",
+        "MinPrice": 0.39,
+        "MaxPrice": 1.45,
+        "MedianPrice": 0.39,
+        "Revenue": 2883.44
+      }
+    ],
+    "volume_not_value": [
+      {
+        "StockCode": "84077",
+        "Description": "WORLD WAR 2 GLIDERS ASSTD DESIGNS",
+        "Units": 54319,
+        "Revenue": 13558.409999999998,
+        "MedianPrice": 0.29
+      },
+      {
+        "StockCode": "21212",
+        "Description": "PACK OF 72 RETROSPOT CAKE CASES",
+        "Units": 33670,
+        "Revenue": 16381.880000000001,
+        "MedianPrice": 0.55
+      },
+      {
+        "StockCode": "22492",
+        "Description": "MINI PAINT SET VINTAGE",
+        "Units": 26076,
+        "Revenue": 16039.240000000002,
+        "MedianPrice": 0.65
+      },
+      {
+        "StockCode": "22616",
+        "Description": "PACK OF 12 LONDON TISSUES",
+        "Units": 25329,
+        "Revenue": 7261.7699999999995,
+        "MedianPrice": 0.29
+      },
+      {
+        "StockCode": "21977",
+        "Description": "PACK OF 60 PINK PAISLEY CAKE CASES",
+        "Units": 24230,
+        "Revenue": 11611.0,
+        "MedianPrice": 0.55
+      }
+    ],
+    "returns": {
+      "return_lines": 8499,
+      "returned_value": 208695.59999999998,
+      "returned_value_pct_of_sales": 0.02467777615146451,
+      "customers_with_returns": 1531
+    }
+  },
+  "forecast": {
+    "weeks": 52,
+    "test_weeks": 12,
+    "test_start": "2011-09-18 00:00:00",
+    "best_model": "Naive (last week)",
+    "metrics": {
+      "Naive (last week)": {
+        "RMSE": 86877.12686577157,
+        "MAE": 80143.91500000001,
+        "MAPE": 0.3146301346301649
+      },
+      "ARIMA(2, 1, 1)": {
+        "RMSE": 101050.991160051,
+        "MAE": 94448.56654334854,
+        "MAPE": 0.3734386441231627
+      },
+      "Moving average (4 wk)": {
+        "RMSE": 103085.73818927883,
+        "MAE": 97478.62,
+        "MAPE": 0.3868956209803525
+      },
+      "Holt (damped trend)": {
+        "RMSE": 104312.0583826919,
+        "MAE": 98786.3437550055,
+        "MAPE": 0.3923823859598868
+      }
+    },
+    "arima_order": [
+      2,
+      1,
+      1
+    ],
+    "forward": [
+      {
+        "week": "2011-12-11 00:00:00",
+        "Forecast": 252927.0938729434,
+        "Lower80": 198335.00721141312,
+        "Upper80": 307519.1805344737
+      },
+      {
+        "week": "2011-12-18 00:00:00",
+        "Forecast": 253706.75929038724,
+        "Lower80": 176501.88993540377,
+        "Upper80": 330911.6286453707
+      },
+      {
+        "week": "2011-12-25 00:00:00",
+        "Forecast": 254330.4916243423,
+        "Lower80": 159774.22383536864,
+        "Upper80": 348886.759413316
+      },
+      {
+        "week": "2012-01-01 00:00:00",
+        "Forecast": 254829.47749150638,
+        "Lower80": 145645.30416844581,
+        "Upper80": 364013.65081456694
+      },
+      {
+        "week": "2012-01-08 00:00:00",
+        "Forecast": 255228.66618523764,
+        "Lower80": 133157.04937649638,
+        "Upper80": 377300.28299397894
+      },
+      {
+        "week": "2012-01-15 00:00:00",
+        "Forecast": 255548.01714022263,
+        "Lower80": 121825.26082567387,
+        "Upper80": 389270.7734547714
+      },
+      {
+        "week": "2012-01-22 00:00:00",
+        "Forecast": 255803.4979042106,
+        "Lower80": 111366.41304571513,
+        "Upper80": 400240.5827627061
+      },
+      {
+        "week": "2012-01-29 00:00:00",
+        "Forecast": 256007.88251540103,
+        "Lower80": 101598.14380543408,
+        "Upper80": 410417.621225368
+      }
+    ]
+  },
+  "scenarios": {
+    "at_risk_winback": {
+      "customers": 538,
+      "historical_revenue": 828206.36,
+      "median_annualised_spend": 1030.27,
+      "formula": "customers x reactivation_rate x median annualised spend",
+      "by_rate": {
+        "5%": 27714.263000000003,
+        "10%": 55428.526000000005,
+        "15%": 83142.789
+      }
+    },
+    "mid_tier_churn_reduction": {
+      "customers": 1031,
+      "annualised_revenue": 1223141.070847203,
+      "mean_churn_risk": 0.41173259691489145,
+      "expected_revenue_at_risk": 311115.0121779514,
+      "formula": "relative churn reduction x sum(churn_risk x annualised spend)",
+      "by_reduction": {
+        "10%": {
+          "revenue": 31111.501217795143,
+          "pct_of_annual_revenue": 0.0036788636789120807
+        },
+        "20%": {
+          "revenue": 62223.002435590286,
+          "pct_of_annual_revenue": 0.0073577273578241615
+        },
+        "30%": {
+          "revenue": 93334.50365338541,
+          "pct_of_annual_revenue": 0.011036591036736241
+        }
+      }
+    },
+    "champions_at_risk": {
+      "champions": 1170,
+      "high_risk_champions": 4,
+      "their_historical_revenue": 17733.74,
+      "their_pred_12m_clv": 13448.82144203065
+    },
+    "flagged_valuable": {
+      "customers": 404,
+      "pred_12m_clv": 527940.3891445041,
+      "historical_revenue": 203895.48
+    }
+  },
+  "runtime_seconds": 36.6
+}
